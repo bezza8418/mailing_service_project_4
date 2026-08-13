@@ -1,5 +1,5 @@
 from django.urls import reverse_lazy
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.contrib import messages
 from .models import Client
 from .forms import ClientForm
@@ -7,6 +7,8 @@ from .models import Message
 from .forms import MessageForm
 from .models import Mailing
 from .forms import MailingForm
+from django.shortcuts import get_object_or_404, redirect
+from .services import send_mailing
 
 
 class ClientListView(ListView):
@@ -132,3 +134,16 @@ class MailingDeleteView(DeleteView):
     def delete(self, request, *args, **kwargs):
         messages.success(self.request, 'Рассылка успешно удалена!')
         return super().delete(request, *args, **kwargs)
+
+
+def start_mailing(request, pk):
+    """Ручной запуск рассылки"""
+    mailing = get_object_or_404(Mailing, pk=pk)
+    success, message = send_mailing(mailing)
+
+    if success:
+        messages.success(request, f'Рассылка запущена! {message}')
+    else:
+        messages.error(request, f'Ошибка: {message}')
+
+    return redirect('mailing:mailing_detail', pk=pk)
