@@ -10,8 +10,12 @@ from .models import Client, Message, Mailing, MailingAttempt
 from .forms import ClientForm, MessageForm, MailingForm
 from .services import send_mailing
 
+from django.views.decorators.cache import cache_page
+from django.utils.decorators import method_decorator
+
 
 # ==================== ГЛАВНАЯ ====================
+@method_decorator(cache_page(60 * 5), name='dispatch')
 class HomeView(LoginRequiredMixin, TemplateView):
     template_name = 'mailing/home.html'
 
@@ -129,6 +133,7 @@ class MessageDeleteView(LoginRequiredMixin, DeleteView):
 
 
 # ==================== РАССЫЛКИ ====================
+@method_decorator(cache_page(60 * 5), name='dispatch')
 class MailingListView(LoginRequiredMixin, ListView):
     model = Mailing
     template_name = 'mailing/mailing_list.html'
