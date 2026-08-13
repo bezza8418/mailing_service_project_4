@@ -20,6 +20,9 @@
             <button type="submit" class="btn btn-primary">Войти</button>
         </form>
         <p class="mt-3">Нет аккаунта? <a href="{% url 'users:register' %}">Зарегистрироваться</a></p>
+        <p class="mt-3">
+            <a href="{% url 'account_reset_password' %}">Забыли пароль?</a>
+        </p>
     </div>
 </div>
 {% endblock %}
