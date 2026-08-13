@@ -63,4 +63,22 @@
         </div>
     </div>
 </div>
+
+<!-- Блок статистики пользователя (добавлен) -->
+{% if user_stats %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Моя статистика</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Моих рассылок:</strong> {{ user_stats.total_mailings }}</p>
+                <p><strong>Успешных отправок:</strong> {{ user_stats.attempts.success|default:0 }}</p>
+                <p><strong>Неуспешных отправок:</strong> {{ user_stats.attempts.failed|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

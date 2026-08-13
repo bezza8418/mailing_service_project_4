@@ -56,6 +56,14 @@ class Mailing(models.Model):
         related_name='mailings',
         verbose_name='Получатели'
     )
+    owner = models.ForeignKey(  # ← ДОБАВЬ ЭТО ПОЛЕ
+        'users.User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='mailings',
+        verbose_name='Владелец'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

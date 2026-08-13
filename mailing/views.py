@@ -112,6 +112,7 @@ class MailingCreateView(CreateView):
     success_url = reverse_lazy('mailing:mailing_list')
 
     def form_valid(self, form):
+        form.instance.owner = self.request.user
         messages.success(self.request, 'Рассылка успешно создана!')
         return super().form_valid(form)
 
@@ -158,23 +159,34 @@ class HomeView(TemplateView):
 
         # Общее количество рассылок
         total_mailings = Mailing.objects.count()
-
-        # Количество активных рассылок (статус 'started')
         active_mailings = Mailing.objects.filter(status='started').count()
-
-        # Количество уникальных получателей
         unique_clients = Client.objects.count()
 
-        # Статистика попыток (успешные / неуспешные)
+        # Статистика попыток (всего, успешные, неуспешные)
         attempts = MailingAttempt.objects.aggregate(
             total=Count('id'),
             success=Count('id', filter=Q(status='success')),
             failed=Count('id', filter=Q(status='failed'))
         )
 
+        # Статистика по текущему пользователю (если авторизован)
+        user_stats = None
+        if self.request.user.is_authenticated:
+            user_mailings = Mailing.objects.filter(owner=self.request.user)
+            user_attempts = MailingAttempt.objects.filter(mailing__in=user_mailings).aggregate(
+                total=Count('id'),
+                success=Count('id', filter=Q(status='success')),
+                failed=Count('id', filter=Q(status='failed'))
+            )
+            user_stats = {
+                'total_mailings': user_mailings.count(),
+                'attempts': user_attempts,
+            }
+
         context['total_mailings'] = total_mailings
         context['active_mailings'] = active_mailings
         context['unique_clients'] = unique_clients
         context['attempts'] = attempts
+        context['user_stats'] = user_stats
 
         return context
