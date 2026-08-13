@@ -5,6 +5,8 @@ from .models import Client
 from .forms import ClientForm
 from .models import Message
 from .forms import MessageForm
+from .models import Mailing
+from .forms import MailingForm
 
 
 class ClientListView(ListView):
@@ -80,4 +82,53 @@ class MessageDeleteView(DeleteView):
 
     def delete(self, request, *args, **kwargs):
         messages.success(self.request, 'Сообщение успешно удалено!')
+        return super().delete(request, *args, **kwargs)
+
+
+class MailingListView(ListView):
+    model = Mailing
+    template_name = 'mailing/mailing_list.html'
+    context_object_name = 'mailings'
+
+
+class MailingDetailView(DetailView):
+    model = Mailing
+    template_name = 'mailing/mailing_detail.html'
+    context_object_name = 'mailing'
+
+    def get_object(self, queryset=None):
+        obj = super().get_object(queryset)
+        obj.update_status()  # обновляем статус при просмотре
+        return obj
+
+
+class MailingCreateView(CreateView):
+    model = Mailing
+    form_class = MailingForm
+    template_name = 'mailing/mailing_form.html'
+    success_url = reverse_lazy('mailing:mailing_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Рассылка успешно создана!')
+        return super().form_valid(form)
+
+
+class MailingUpdateView(UpdateView):
+    model = Mailing
+    form_class = MailingForm
+    template_name = 'mailing/mailing_form.html'
+    success_url = reverse_lazy('mailing:mailing_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Рассылка успешно обновлена!')
+        return super().form_valid(form)
+
+
+class MailingDeleteView(DeleteView):
+    model = Mailing
+    template_name = 'mailing/mailing_confirm_delete.html'
+    success_url = reverse_lazy('mailing:mailing_list')
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(self.request, 'Рассылка успешно удалена!')
         return super().delete(request, *args, **kwargs)
