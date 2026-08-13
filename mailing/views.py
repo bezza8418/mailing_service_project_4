@@ -1,14 +1,15 @@
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView
 from django.contrib import messages
-from .models import Client
 from .forms import ClientForm
 from .models import Message
 from .forms import MessageForm
-from .models import Mailing
 from .forms import MailingForm
 from django.shortcuts import get_object_or_404, redirect
 from .services import send_mailing
+from django.db.models import Count, Q
+from django.views.generic import TemplateView
+from .models import Mailing, Client, MailingAttempt
 
 
 class ClientListView(ListView):
@@ -147,3 +148,33 @@ def start_mailing(request, pk):
         messages.error(request, f'Ошибка: {message}')
 
     return redirect('mailing:mailing_detail', pk=pk)
+
+
+class HomeView(TemplateView):
+    template_name = 'mailing/home.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # Общее количество рассылок
+        total_mailings = Mailing.objects.count()
+
+        # Количество активных рассылок (статус 'started')
+        active_mailings = Mailing.objects.filter(status='started').count()
+
+        # Количество уникальных получателей
+        unique_clients = Client.objects.count()
+
+        # Статистика попыток (успешные / неуспешные)
+        attempts = MailingAttempt.objects.aggregate(
+            total=Count('id'),
+            success=Count('id', filter=Q(status='success')),
+            failed=Count('id', filter=Q(status='failed'))
+        )
+
+        context['total_mailings'] = total_mailings
+        context['active_mailings'] = active_mailings
+        context['unique_clients'] = unique_clients
+        context['attempts'] = attempts
+
+        return context
