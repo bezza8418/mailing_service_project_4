@@ -1,0 +1,84 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %}Главная - Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h1 class="display-4">{{ total_mailings }}</h1>
+                <p class="card-text">Всего рассылок</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <h1 class="display-4">{{ active_mailings }}</h1>
+                <p class="card-text">Активных рассылок</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-primary">
+            <div class="card-body">
+                <h1 class="display-4">{{ unique_clients }}</h1>
+                <p class="card-text">Получателей</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-info">
+            <div class="card-body">
+                <h1 class="display-4">{{ attempts.total|default:0 }}</h1>
+                <p class="card-text">Всего попыток</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Статистика отправки</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Успешных:</strong> {{ attempts.success|default:0 }}</p>
+                <p><strong>Неуспешных:</strong> {{ attempts.failed|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'mailing:client_create' %}" class="btn btn-primary mb-2 w-100">Добавить клиента</a>
+                <a href="{% url 'mailing:message_create' %}" class="btn btn-secondary mb-2 w-100">Создать сообщение</a>
+                <a href="{% url 'mailing:mailing_create' %}" class="btn btn-success w-100">Создать рассылку</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Блок статистики пользователя (добавлен) -->
+{% if user_stats %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Моя статистика</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Моих рассылок:</strong> {{ user_stats.total_mailings }}</p>
+                <p><strong>Успешных отправок:</strong> {{ user_stats.attempts.success|default:0 }}</p>
+                <p><strong>Неуспешных отправок:</strong> {{ user_stats.attempts.failed|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

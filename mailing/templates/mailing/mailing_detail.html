@@ -1,0 +1,69 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %}Рассылка #{{ mailing.id }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Рассылка #{{ mailing.id }}</h3>
+        <span class="badge
+            {% if mailing.status == 'created' %}bg-secondary
+            {% elif mailing.status == 'started' %}bg-success
+            {% else %}bg-danger{% endif %}">
+            {{ mailing.get_status_display }}
+        </span>
+    </div>
+    <div class="card-body">
+        <p><strong>Тема:</strong> {{ mailing.message.subject }}</p>
+        <p><strong>Текст:</strong> {{ mailing.message.body|linebreaks }}</p>
+        <p><strong>Начало:</strong> {{ mailing.start_time|date:"d.m.Y H:i" }}</p>
+        <p><strong>Окончание:</strong> {{ mailing.end_time|date:"d.m.Y H:i" }}</p>
+        <p><strong>Получатели:</strong></p>
+        <ul>
+            {% for client in mailing.recipients.all %}
+                <li>{{ client.full_name }} ({{ client.email }})</li>
+            {% empty %}
+                <li>Нет получателей</li>
+            {% endfor %}
+        </ul>
+
+        <h5 class="mt-4">Попытки отправки:</h5>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Время</th>
+                    <th>Статус</th>
+                    <th>Ответ сервера</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attempt in mailing.attempts.all %}
+                <tr>
+                    <td>{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                    <td>
+                        <span class="badge {% if attempt.status == 'success' %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ attempt.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ attempt.server_response|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">Попыток пока нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">Назад</a>
+        <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-primary">Изменить</a>
+        <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger">Удалить</a>
+
+        {% if mailing.status == 'started' %}
+        <form method="post" action="{% url 'mailing:mailing_start' mailing.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">Запустить рассылку</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
