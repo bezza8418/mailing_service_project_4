@@ -15,27 +15,24 @@ def send_mailing(mailing):
     success_count = 0
     fail_count = 0
 
+    attempts = []
+
     for client in recipients:
         try:
-            send_mail(
-                subject=mailing.message.subject,
-                message=mailing.message.body,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[client.email],
-                fail_silently=False,
-            )
-            status = 'success'
-            response = 'OK'
-            success_count += 1
+            send_mail(...)
+            attempts.append(MailingAttempt(
+                mailing=mailing,
+                status='success',
+                server_response='OK'
+            ))
         except Exception as e:
-            status = 'failed'
-            response = str(e)
-            fail_count += 1
+            attempts.append(MailingAttempt(
+                mailing=mailing,
+                status='failed',
+                server_response=str(e)
+            ))
 
-        MailingAttempt.objects.create(
-            mailing=mailing,
-            status=status,
-            server_response=response,
-        )
+    if attempts:
+        MailingAttempt.objects.bulk_create(attempts)
 
     return True, f'Успешно: {success_count}, Ошибок: {fail_count}'
